@@ -1,12 +1,26 @@
+import math
 from dataclasses import field
 
 import flet as ft
+
+SCI_FUNCS = {
+    "sin": lambda x: math.sin(math.radians(x)),
+    "cos": lambda x: math.cos(math.radians(x)),
+    "tan": lambda x: math.tan(math.radians(x)),
+    "log": math.log10,
+    "ln": math.log,
+    "√": math.sqrt,
+}
 
 
 @ft.control
 class CalcButton(ft.Button):
     expand: int = field(default_factory=lambda: 1)
 
+@ft.control
+class SciButton(CalcButton):
+    bgcolor: ft.Colors = ft.Colors.BLUE_GREY_700
+    color: ft.Colors = ft.Colors.WHITE
 
 @ft.control
 class DigitButton(CalcButton):
