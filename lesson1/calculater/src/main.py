@@ -136,6 +136,14 @@ class CalculatorApp(ft.Container):
             else:
                 self.result.value = self.result.value + data
 
+        elif data in SCI_FUNCS:
+            try:
+                value = SCI_FUNCS[data](float(self.result.value))
+                self.result.value = str(self.format_number(round(value, 10)))
+            except ValueError:
+                self.result.value = "Error"
+            self.new_operand = True
+
         elif data in ("+", "-", "*", "/"):
             self.result.value = self.calculate(
                 self.operand1, float(self.result.value), self.operator
