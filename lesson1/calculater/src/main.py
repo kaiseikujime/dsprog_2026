@@ -12,6 +12,15 @@ SCI_FUNCS = {
     "√": math.sqrt,
 }
 
+# 左側の配置(5行 × 3列)。None は空きマス
+SCI_LAYOUT = [
+    ("sin", "cos", "tan"),
+    ("log", "ln", "√"),
+    (None, None, None),
+    (None, None, None),
+    (None, None, None),
+]
+
 
 @ft.control
 class CalcButton(ft.Button):
@@ -38,7 +47,7 @@ class ExtraActionButton(CalcButton):
 
 @ft.control
 class SciButton(CalcButton):
-    bgcolor: ft.Colors = ft.Colors.BLUE_GREY_700
+    bgcolor: ft.Colors = ft.Colors.WHITE_24
     color: ft.Colors = ft.Colors.WHITE
 
 
@@ -46,36 +55,21 @@ class SciButton(CalcButton):
 class CalculatorApp(ft.Container):
     def init(self):
         self.reset()
-        self.width = 350
+        self.width = 600
         self.bgcolor = ft.Colors.BLACK
         self.border_radius = ft.BorderRadius.all(20)
         self.padding = 20
         self.result = ft.Text(value="0", color=ft.Colors.WHITE, size=20)
 
-        self.sci_panel = ft.Column(
-            visible=False,
-            controls=[
-                ft.Row([SciButton(content=t, on_click=self.button_clicked) for t in row])
-                for row in (("sin", "cos", "tan"), ("log", "ln", "√"))
-            ],
-        )
-
         self.content = ft.Column(
             controls=[
                 ft.Row(
-                    controls=[
-                        ExtraActionButton(content="Sci", on_click=self.toggle_sci),
-                        ft.Container(
-                            expand=3,
-                            content=ft.Row(
-                                [self.result], alignment=ft.MainAxisAlignment.END
-                            ),
-                        ),
-                    ]
+                    controls=[self.result],
+                    alignment=ft.MainAxisAlignment.END,
                 ),
-                self.sci_panel,
                 ft.Row(
-                    controls=[
+                    controls=self.sci_row(0)
+                    + [
                         ExtraActionButton(content="AC", on_click=self.button_clicked),
                         ExtraActionButton(content="+/-", on_click=self.button_clicked),
                         ExtraActionButton(content="%", on_click=self.button_clicked),
@@ -83,7 +77,8 @@ class CalculatorApp(ft.Container):
                     ]
                 ),
                 ft.Row(
-                    controls=[
+                    controls=self.sci_row(1)
+                    + [
                         DigitButton(content="7", on_click=self.button_clicked),
                         DigitButton(content="8", on_click=self.button_clicked),
                         DigitButton(content="9", on_click=self.button_clicked),
@@ -91,7 +86,8 @@ class CalculatorApp(ft.Container):
                     ]
                 ),
                 ft.Row(
-                    controls=[
+                    controls=self.sci_row(2)
+                    + [
                         DigitButton(content="4", on_click=self.button_clicked),
                         DigitButton(content="5", on_click=self.button_clicked),
                         DigitButton(content="6", on_click=self.button_clicked),
@@ -99,7 +95,8 @@ class CalculatorApp(ft.Container):
                     ]
                 ),
                 ft.Row(
-                    controls=[
+                    controls=self.sci_row(3)
+                    + [
                         DigitButton(content="1", on_click=self.button_clicked),
                         DigitButton(content="2", on_click=self.button_clicked),
                         DigitButton(content="3", on_click=self.button_clicked),
@@ -107,7 +104,8 @@ class CalculatorApp(ft.Container):
                     ]
                 ),
                 ft.Row(
-                    controls=[
+                    controls=self.sci_row(4)
+                    + [
                         DigitButton(
                             content="0", expand=2, on_click=self.button_clicked
                         ),
@@ -118,9 +116,13 @@ class CalculatorApp(ft.Container):
             ]
         )
 
-    def toggle_sci(self, e):
-        self.sci_panel.visible = not self.sci_panel.visible
-        self.update()
+    def sci_row(self, i):
+        return [
+            SciButton(content=t, on_click=self.button_clicked)
+            if t
+            else ft.Container(expand=1)
+            for t in SCI_LAYOUT[i]
+        ]
 
     def button_clicked(self, e):
         data = e.control.content
