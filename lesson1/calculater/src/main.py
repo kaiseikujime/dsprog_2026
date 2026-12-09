@@ -17,10 +17,6 @@ SCI_FUNCS = {
 class CalcButton(ft.Button):
     expand: int = field(default_factory=lambda: 1)
 
-@ft.control
-class SciButton(CalcButton):
-    bgcolor: ft.Colors = ft.Colors.BLUE_GREY_700
-    color: ft.Colors = ft.Colors.WHITE
 
 @ft.control
 class DigitButton(CalcButton):
@@ -41,6 +37,12 @@ class ExtraActionButton(CalcButton):
 
 
 @ft.control
+class SciButton(CalcButton):
+    bgcolor: ft.Colors = ft.Colors.BLUE_GREY_700
+    color: ft.Colors = ft.Colors.WHITE
+
+
+@ft.control
 class CalculatorApp(ft.Container):
     def init(self):
         self.reset()
@@ -50,12 +52,28 @@ class CalculatorApp(ft.Container):
         self.padding = 20
         self.result = ft.Text(value="0", color=ft.Colors.WHITE, size=20)
 
+        self.sci_panel = ft.Column(
+            visible=False,
+            controls=[
+                ft.Row([SciButton(content=t, on_click=self.button_clicked) for t in row])
+                for row in (("sin", "cos", "tan"), ("log", "ln", "√"))
+            ],
+        )
+
         self.content = ft.Column(
             controls=[
                 ft.Row(
-                    controls=[self.result],
-                    alignment=ft.MainAxisAlignment.END,
+                    controls=[
+                        ExtraActionButton(content="Sci", on_click=self.toggle_sci),
+                        ft.Container(
+                            expand=3,
+                            content=ft.Row(
+                                [self.result], alignment=ft.MainAxisAlignment.END
+                            ),
+                        ),
+                    ]
                 ),
+                self.sci_panel,
                 ft.Row(
                     controls=[
                         ExtraActionButton(content="AC", on_click=self.button_clicked),
@@ -99,6 +117,10 @@ class CalculatorApp(ft.Container):
                 ),
             ]
         )
+
+    def toggle_sci(self, e):
+        self.sci_panel.visible = not self.sci_panel.visible
+        self.update()
 
     def button_clicked(self, e):
         data = e.control.content
